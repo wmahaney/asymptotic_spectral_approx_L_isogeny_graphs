@@ -1,0 +1,1 @@
+This repository accompanies the paper "Asymptotic Spectral Approximation for L-Isogeny Graphs" by William E. Mahaney. It contains data, harvesting code, and visualizations for some results in the paper related to spectral gap decay. 
