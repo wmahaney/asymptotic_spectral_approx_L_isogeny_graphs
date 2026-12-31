@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectral law of G_p(L) against the paper's bounds</title>
+<meta name="claude:search" content="Interactive charts comparing the eigenvalue distribution of supersingular L-isogeny graphs G_p(L) with its limit, the pushforward of the joint Kesten-McKay law, and with the explicit discrepancy bound of the paper. Pick the set of primes L and the prime p; see the histogram or CDF of the spectrum, the measured discrepancy against the bound for every p, the largest eigenvalue against the Ramanujan bound, and where the bound becomes non-trivial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Layout idea: one filter row scopes everything; tiles summarise the chosen (L, p); four chart cards below. */
+:root {
+  color-scheme: light;
+  --page: #f6f6f8;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10);
+  --accent: #6a4ce2;          /* the paper's bound */
+  --s-real: #257de0;          /* measured spectrum of G_p(L) */
+  --s-limit: #f47230;         /* limit law (pushforward) */
+  --s-box: #00b894;           /* measured joint box discrepancy */
+  --s-bound: #6a4ce2;         /* bound of the paper */
+  --wash: rgba(37,125,224,0.10);
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --accent: #9887ef; --s-real: #338ced; --s-limit: #e76624; --s-box: #00a888; --s-bound: #9887ef;
+    --wash: rgba(51,140,237,0.16);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --accent: #9887ef; --s-real: #338ced; --s-limit: #e76624; --s-box: #00a888; --s-bound: #9887ef;
+  --wash: rgba(51,140,237,0.16);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 15px/1.5 var(--font); }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 56px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--ink-2); max-width: 78ch; }
+.filters { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; border-bottom: 1px solid var(--border); }
+.group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.group > .lab { font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-block; min-width: 34px; text-align: center; padding: 4px 10px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); font: 500 14px var(--mono); }
+.chip input:checked + span { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip.acc input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+button { font: 500 14px var(--font); color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=number] { font: 500 14px var(--mono); width: 92px; padding: 4px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); }
+input[type=range] { width: min(300px, 60vw); accent-color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .tile .v { font: 500 20px/1.25 var(--mono); overflow-wrap: anywhere; }
+.tile .d { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.tile.bound { border-left: 3px solid var(--s-bound); }
+.pill { display: inline-block; font: 600 11.5px var(--font); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--axis); color: var(--ink); vertical-align: 2px; margin-left: 6px; }
+.pill.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card .sub { color: var(--ink-2); font-size: 13.5px; max-width: 95ch; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+.legend i.box { height: 10px; border: 0; border-radius: 2px; }
+.legend i.dash { border-top-style: dashed; }
+.legend i.dot3 { border-top-style: dotted; }
+.legend i.dot { width: 9px; height: 9px; border: 2px solid; border-radius: 50%; }
+.plot { position: relative; width: 100%; }
+.plot canvas { display: block; width: 100%; height: 340px; touch-action: pan-y; }
+.plot.tall canvas { height: 400px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 150px; max-width: 280px; display: none; z-index: 3; }
+.tip b { font: 500 13px var(--mono); }
+.tip .t { color: var(--ink-2); font-size: 12px; margin-bottom: 2px; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .row span { color: var(--ink-2); }
+.tip .row span i { display: inline-block; width: 12px; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.notes .card { font-size: 14px; }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+summary { cursor: pointer; font-weight: 500; }
+.tablewrap { overflow: auto; max-height: 420px; margin-top: 10px; }
+table { border-collapse: collapse; font: 13px var(--mono); font-variant-numeric: tabular-nums; width: 100%; }
+th, td { text-align: right; padding: 3px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface); font: 600 12px var(--font); color: var(--ink-2); }
+#status { color: var(--ink-2); font-size: 13px; }
+@media (max-width: 820px) { .cards, .notes { grid-template-columns: minmax(0, 1fr); } .plot canvas, .plot.tall canvas { height: 300px; } }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>Spectral law of <span data-tex="G_p(L)"></span> against the paper's bounds</h1>
+    <p class="lede">The non-trivial eigenvalues of the supersingular <span data-tex="L"></span>-isogeny graph, computed exactly for each prime <span data-tex="p"></span>, set against their limit law (the pushforward of the joint Kesten&ndash;McKay law <span data-tex="\mu_L"></span> under <span data-tex="x \mapsto \sum_j \sqrt{\ell_j}\,x_j"></span>) and against the explicit discrepancy bound of the paper's main theorem (label <code>thm:AllPurposeDistribution</code>, number TBD).</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div class="group"><span class="lab">L</span>
+      <label class="chip"><input type="checkbox" id="L2" checked><span>2</span></label>
+      <label class="chip"><input type="checkbox" id="L3" checked><span>3</span></label>
+      <label class="chip"><input type="checkbox" id="L5"><span>5</span></label>
+      <label class="chip"><input type="checkbox" id="L7"><span>7</span></label>
+      <label class="chip"><input type="checkbox" id="L11"><span>11</span></label>
+      <label class="chip"><input type="checkbox" id="L13"><span>13</span></label>
+      <label class="chip"><input type="checkbox" id="L17"><span>17</span></label>
+      <label class="chip"><input type="checkbox" id="L19"><span>19</span></label>
+      <label class="chip"><input type="checkbox" id="L23"><span>23</span></label>
+      <label class="chip"><input type="checkbox" id="L29"><span>29</span></label>
+      <label class="chip"><input type="checkbox" id="L31"><span>31</span></label>
+    </div>
+    <div class="group"><span class="lab">p</span>
+      <button id="pPrev" aria-label="Previous prime">&#8249;</button>
+      <input type="range" id="pIdx" min="0" max="0" value="0" aria-label="Prime p (position in the list of computed primes)">
+      <button id="pNext" aria-label="Next prime">&#8250;</button>
+      <input type="number" id="pNum" min="11" step="1" aria-label="Prime p (jumps to the nearest computed prime)">
+    </div>
+    <div class="group"><span class="lab">View</span>
+      <label class="chip"><input type="radio" name="view" id="vDensity" checked><span>Density</span></label>
+      <label class="chip"><input type="radio" name="view" id="vCdf"><span>CDF</span></label>
+      <label class="chip"><input type="radio" name="view" id="vDiff"><span>Difference</span></label>
+    </div>
+    <div class="group"><span class="lab">Compare with Kesten&ndash;McKay, q =</span>
+      <label class="chip"><input type="checkbox" id="cmpProd"><span>&prod; &#8467;</span></label>
+      <label class="chip"><input type="checkbox" id="cmpSum"><span>&sum; &#8467;</span></label>
+      <label class="chip"><input type="checkbox" id="cmpScale" checked><span>scaled to the spectrum's interval</span></label>
+    </div>
+    <span id="status">Loading spectra&hellip;</span>
+  </div>
+
+  <section class="tiles" id="tiles" aria-live="polite"></section>
+
+  <section class="cards">
+    <article class="card wide">
+      <div class="head"><h2 id="c1title">Spectral law</h2>
+        <div class="legend" id="c1legend"></div></div>
+      <p class="sub" id="c1sub"></p>
+      <div class="plot tall"><canvas id="c1" role="img" aria-label="Eigenvalue distribution of G_p(L) and its limit law"></canvas><div class="tip" id="c1tip"></div></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h2>Discrepancy: measured against the bound</h2></div>
+      <div class="legend" id="c2legend"></div>
+      <p class="sub" id="c2sub"></p>
+      <div class="plot"><canvas id="c2" role="img" aria-label="Measured discrepancy and the paper's bound, for every computed prime p"></canvas><div class="tip" id="c2tip"></div></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h2>Largest non-trivial eigenvalue</h2>
+        <div class="group"><label class="chip"><input type="radio" name="edgeview" id="eVal" checked><span>Value</span></label>
+        <label class="chip"><input type="radio" name="edgeview" id="eGap"><span>Distance to edge</span></label></div></div>
+      <div class="legend" id="c4legend"></div>
+      <p class="sub" id="c4sub"></p>
+      <div class="plot"><canvas id="c4" role="img" aria-label="Largest absolute non-trivial eigenvalue of G_p(L) for every computed prime p"></canvas><div class="tip" id="c4tip"></div></div>
+    </article>
+
+    <article class="card wide">
+      <div class="head"><h2>Where the bound starts to say something</h2>
+        <div class="legend" id="c3legend"></div></div>
+      <p class="sub" id="c3sub"></p>
+      <div class="plot"><canvas id="c3" role="img" aria-label="The bound of the paper's discrepancy theorem and its three terms as p grows far beyond the computed range"></canvas><div class="tip" id="c3tip"></div></div>
+    </article>
+  </section>
+
+  <section class="notes">
+    <article class="card">
+      <h2>What is plotted</h2>
+      <ul>
+        <li><b>Measured spectrum.</b> <span data-tex="\mathfrak{L}_p = \{\sum_j \sqrt{\ell_j}\,x_j : x \in \Lambda_p\}"></span>, the <span data-tex="s(p,2)"></span> non-trivial eigenvalues of <span data-tex="\mathfrak{A}_p(L) = \sum_{\ell \in L} \mathfrak{A}_p(\ell)"></span> (section number TBD).</li>
+        <li><b>Limit law.</b> <span data-tex="\mathfrak{a}_*\mu_L"></span>, the convolution of the Kesten&ndash;McKay laws on <span data-tex="[-2\sqrt{\ell_j}, 2\sqrt{\ell_j}]"></span>. For one prime the closed form is used; for several, a numerical convolution on 16384 cells.</li>
+        <li><b>Comparison laws.</b> The Kesten&ndash;McKay law with parameter <span data-tex="q"></span>, density <span data-tex="\frac{(q+1)\sqrt{4q - y^2}}{2\pi\,((q+1)^2 - y^2)}"></span> on <span data-tex="[-2\sqrt{q}, 2\sqrt{q}]"></span>, for <span data-tex="q = \prod_j \ell_j"></span> and <span data-tex="q = \sum_j \ell_j"></span>, stretched to the spectrum's interval so that everything is on one scale, or, with the scale switch off, drawn at true scale. The interval is <span data-tex="[-2\mathfrak{b}_L, 2\mathfrak{b}_L]"></span>. The spectrum does not converge to either when <span data-tex="r \ge 2"></span>, so its discrepancy to them levels off.</li>
+        <li><b>Interval discrepancy.</b> <span data-tex="\sup_{[a,b]} \big| \#(\mathfrak{L}_p \cap [a,b])/s(p,2) - \mathfrak{a}_*\mu_L([a,b]) \big|"></span>, computed exactly from the sorted eigenvalues.</li>
+        <li><b>Joint box discrepancy.</b> <span data-tex="\sup_I \big| \#(\Lambda_p \cap I)/s(p,2) - \mu_L(I) \big|"></span> over boxes <span data-tex="I \subseteq [-2,2]^r"></span>, the quantity the paper's discrepancy theorem bounds. For <span data-tex="r = 1"></span> it equals the interval discrepancy. For <span data-tex="r \ge 2"></span> the page takes the maximum over boxes on a grid of equal-mass cells, which can only underestimate the supremum.</li>
+        <li><b>Bound.</b> <span data-tex="\dfrac{C_1 \ln(p)^{r+1}}{p^{3/4}} + \dfrac{C_2}{p^{11/12}} + \dfrac{C_3}{\ln p}"></span>, proved for <span data-tex="p \ge \max_j \ell_j^{6r}"></span>. Constants: <span data-tex="C_1 = \frac{272\,\varrho_L}{r^r \prod_j \ln \ell_j}"></span>, <span data-tex="C_2 = 320\,r\,2^r"></span>, <span data-tex="C_3 = 36\,r\,2^r \sum_j \frac{\ell_j \ln \ell_j}{\ell_j + 1}"></span>.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h2>Where the numbers come from</h2>
+      <ul>
+        <li>For each <span data-tex="p"></span> the graphs <span data-tex="G_p(\ell)"></span>, <span data-tex="\ell \in \{2,3,5,7,11,13,17,19,23,29,31\}"></span>, are built from the roots of the modular polynomials <span data-tex="\Phi_\ell(j, Y)"></span> over <span data-tex="\mathbb{F}_{p^2}"></span> (PARI), made symmetric with the weights <span data-tex="1/\#\mathrm{Aut}(E)"></span>, split by the Frobenius <span data-tex="j \mapsto j^p"></span>, and diagonalized simultaneously. The joint eigentuples are stored, so every subset <span data-tex="L"></span> is available.</li>
+        <li id="dataNote"></li>
+        <li>Checks made for every <span data-tex="p"></span>: the vertex count is <span data-tex="1 + s(p,2)"></span> by the genus formula, every out-degree is <span data-tex="\ell + 1"></span>, the trivial eigentuple is <span data-tex="(\ell+1)_\ell"></span>, and all <span data-tex="|x_j| \le 2"></span>. For <span data-tex="p = 11, 37"></span> the eigenvalues agree with the newforms quoted in the paper (example number TBD).</li>
+        <li>For larger <span data-tex="p"></span> and <span data-tex="L \subseteq \{2,3,5,7\}"></span>, only the largest and smallest non-trivial eigenvalues are computed, by the Lanczos method on the sparse adjacency matrix with the trivial eigenvector removed. They appear in the largest eigenvalue chart only.</li>
+        <li>Scripts and data: <code>harvest/compute_spectra.py</code>, <code>harvest/compute_edge.py</code>, <code>data/</code> in the repository.</li>
+      </ul>
+    </article>
+  </section>
+
+  <details id="tableBox">
+    <summary>Table of every computed prime for this <span data-tex="L"></span></summary>
+    <div class="tablewrap"><table id="table"></table></div>
+  </details>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
