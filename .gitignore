@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# intermediate files of the harvest scripts
+cache/
+g_*_verts.npz
+g_*_nb_*.npy
+g_*_lanczos.json
+*.tmp
+*.tmp.npy
+*.tmp.npz
+harvest.log

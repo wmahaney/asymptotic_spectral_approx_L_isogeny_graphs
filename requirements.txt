@@ -1,0 +1,5 @@
+numpy
+scipy
+matplotlib
+cypari2
+threadpoolctl
