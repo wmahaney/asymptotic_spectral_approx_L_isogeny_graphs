@@ -27,11 +27,11 @@ the maximum being over the non-trivial eigenvalues `lambda` of `G_p(L)`. The dat
 | File | Item in the paper | Made by |
 | --- | --- | --- |
 | `figures/fig_gap_curves_chain.pdf` | Figure TBD (label `fig:gap`), in the example on spectral gap decay (Example TBD): the nested sets `{2}`, `{2,3}`, `{2,3,5}`, `{2,3,5,7}`, `{2,3,5,7,11}` | `figures/make_gap_curves.py` |
-| `figures/fig_gap_exponent_all.pdf` | Figure TBD (label `fig:gapexponent`): fitted exponent for all 31 sets against `-2/(3r)` | `figures/make_gap_figures.py` |
+| `figures/fig_gap_exponent_all.pdf` | Not in the paper (dropped 31 Dec 2026): fitted exponent for all 31 sets against `-2/(3r)` | `figures/make_gap_figures.py` |
 | `figures/fig_gap_curves_all.pdf` | Figure TBD (label `fig:gapall`), Appendix TBD: all 31 sets | `figures/make_gap_curves.py` |
 | output of `ramanujan/ramanujan_cutoffs.py` | Table TBD (label `tab:RamanujanCutoffs`), all columns except `N_L` | `ramanujan/` |
 
-Axes. In `fig_gap_curves_chain` and `fig_gap_curves_all` both axes are logarithmic and are labelled "(log scale)"; nothing is rescaled, the points are `(p, eta(G_p(L)) - g_L)`. In `fig_gap_exponent_all` both axes are linear. All three use the common range `p <= 3 * 10^7`, which every set has (the sets containing 11 stop at `p = 30000001`).
+Axes. In `fig_gap_curves_chain` and `fig_gap_curves_all` both axes are logarithmic and are labelled "(log scale)"; nothing is rescaled, the points are `(p, eta(G_p(L)) - g_L)`. In `fig_gap_exponent_all` both axes are linear. All three use the common range `p <= 3 * 10^7`, which every set has (the sets containing 11 stop at `p = 30000001`). The two curve figures also use only the primes that every set has, so each of their 31 panels shows the same 463 primes from 101 to 30000001: all 405 primes from 100 to 3000 and a sample of 58 above, with full spectra for the 442 primes up to 531457 and Lanczos for the 21 primes from 600011 up; 48 of them have `p >= 10^4`. `--all-primes` uses every prime of each set instead (518 for the sets without 11).
 
 How the curve and the constant are chosen. In the two curve figures the exponent `-2/(3r)` is not fitted. The constant `C_L` is the median of `(eta(G_p(L)) - g_L) p^(2/(3r))` over the primes `p >= 10^4`, and the shaded band uses the 10% and 90% quantiles in place of the median. The dashed line in the two curve figures is the best fit, with its slope `alpha` printed in red in each panel (the predicted slope is in black): there `C` and `alpha` are both free, fitted by least squares over `10^4 <= p <= 3 * 10^7`. In the exponent figure `C` and the exponent are fitted together by least squares to `ln(eta - g_L)` against `ln p` over `10^4 <= p <= 3 * 10^7`, and the bars are one standard error of the slope. The standard errors treat the primes as independent, which they need not be.
 
@@ -65,7 +65,7 @@ The committed data came from several such runs with different `--lo`, `--hi`, `-
     python3 make_gap_figures.py        # fig_gap_exponent_all, data/gap_exponents_all.csv
     python3 make_gap_curves.py         # fig_gap_curves_chain, fig_gap_curves_all
 
-Options: `--pmax 1e9` uses all primes instead of the common range, `--linear` draws linear vertical axes (files `*_linear`), `--extra` also draws figures that are not in the paper.
+Options: `--pmax 1e9` uses all primes instead of the common range, `--all-primes` (curve figures) uses every prime of each set instead of the primes common to all sets, `--linear` draws linear vertical axes (files `*_linear`), `--extra` also draws figures that are not in the paper.
 
 **Ramanujan cutoffs.**
 

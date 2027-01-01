@@ -37,11 +37,15 @@ def thin(P, per_decade=30, upto=3000):
         if ok: last = lp
     return np.array(keep)
 
-def load(data, pmin, pmax=float("inf")):
+def load(data, pmin, pmax=float("inf"), common=False):
+    """common=True keeps only the primes present for every set L, so all sets use identical primes."""
     rows = defaultdict(list)
     with open(os.path.join(data, "gap_data_all.csv"), newline="") as f:
         for r in csv.DictReader(f):
             if int(r["p"]) <= pmax: rows[r["L"]].append((int(r["p"]), float(r["eta_minus_gL"])))
+    if common:
+        keep = set.intersection(*({p for p, _ in v} for v in rows.values()))
+        rows = {k: [(p, y) for p, y in v if p in keep] for k, v in rows.items()}
     D = {}
     for k, v in rows.items():
         a = np.array(sorted(v)); P, Y = a[:, 0], a[:, 1]; r = k.count("-") + 1; a0 = -2.0 / (3 * r)

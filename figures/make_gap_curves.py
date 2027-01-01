@@ -13,7 +13,7 @@ Last panel: for each L, the share of primes inside the band in each decade of p 
   fig_gap_curves_all.pdf   every non-empty subset of the primes in the data (appendix figure, number TBD)
   fig_gap_curves.pdf       only with --extra: L_1..L_7 = {2},{3},{5},{2,3},{2,5},{3,5},{2,3,5} (not in the paper)
 
-    python3 make_gap_curves.py [--data ../data] [--out .] [--pmin 1e4] [--xmin 1e2] [--pmax 3.1e7] [--linear] [--share] [--extra]
+    python3 make_gap_curves.py [--data ../data] [--out .] [--pmin 1e4] [--xmin 1e2] [--pmax 3.1e7] [--linear] [--share] [--extra] [--all-primes]
 """
 import argparse, math, os
 from fractions import Fraction
@@ -135,12 +135,13 @@ if __name__ == "__main__":
     ap.add_argument("--linear", action="store_true", help="linear vertical axes (default: logarithmic, labelled as such)")
     ap.add_argument("--share", action="store_true", help="add the share-of-primes-in-the-band panel to the 31-set figure")
     ap.add_argument("--pmax", type=float, default=3.1e7, help="drop primes above this; 3.1e7 is the range every set has (sets containing 11 stop at 30000001)")
+    ap.add_argument("--all-primes", action="store_true", help="use every prime of each set; by default only the primes common to all sets are used, so every panel has the same primes")
     ap.add_argument("--pmin", type=float, default=1e4); ap.add_argument("--xmin", type=float, default=1e2)
-    a = ap.parse_args(); D = load(a.data, a.pmin, a.pmax); logy = not a.linear; sfx = "_linear" if a.linear else ""
+    a = ap.parse_args(); D = load(a.data, a.pmin, a.pmax, common=not a.all_primes); logy = not a.linear; sfx = "_linear" if a.linear else ""
     k7 = ["2", "3", "5", "2-3", "2-5", "3-5", "2-3-5"]
     if a.extra: figure_by_r(D, k7, 3, a.out, "fig_gap_curves" + sfx, a.pmin, a.xmin, 1.5, logy, a.share, {k: r"$L_%d=%s$" % (i + 1, name(k)) for i, k in enumerate(k7)})
     kc = ["2", "2-3", "2-3-5", "2-3-5-7", "2-3-5-7-11"]
-    figure_row(D, kc, {"2": r"$L_1=\{2\}$", "2-3": r"$L_4=\{2,3\}$", "2-3-5": r"$L_7=\{2,3,5\}$"}, a.out, "fig_gap_curves_chain" + sfx, a.pmin, a.xmin, 2.15, logy)
+    figure_row(D, kc, {}, a.out, "fig_gap_curves_chain" + sfx, a.pmin, a.xmin, 2.15, logy)
     ka = sorted(D, key=lambda k: (D[k]["r"], [int(v) for v in k.split("-")]))
     figure_by_r(D, ka, 5, a.out, "fig_gap_curves_all" + sfx, a.pmin, a.xmin, 1.2, logy, a.share)
     print("wrote fig_gap_curves_chain, fig_gap_curves_all (.pdf, .png)")
