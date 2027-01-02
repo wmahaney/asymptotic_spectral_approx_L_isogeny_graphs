@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this data or code, please cite this repository and the paper it accompanies."
+title: "Asymptotic Spectral Approximation for L-Isogeny Graphs: data and code"
+type: dataset
+abstract: "Extreme non-trivial eigenvalues of the supersingular L-isogeny graphs G_p(L) for all 31 non-empty subsets L of {2,3,5,7,11}, joint Hecke eigenvalue data for 462 primes p up to 531457, and the code that computes them and draws the figures and the Ramanujan table of the paper Asymptotic Spectral Approximation for L-Isogeny Graphs."
+authors:
+  - family-names: Mahaney
+    given-names: "William E."
+license: MIT
+repository-code: "https://github.com/wmahaney/asymptotic_spectral_approx_L_isogeny_graphs"
+keywords:
+  - supersingular isogeny graphs
+  - Hecke operators
+  - Ramanujan graphs
+  - spectral gap

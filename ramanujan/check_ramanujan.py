@@ -3,7 +3,7 @@ L_4 = {2,3}, L_5 = {2,5}, L_6 = {3,5}, L_7 = {2,3,5} (dense eigenvalues; a few m
 
     python3 check_ramanujan.py 15000 ../data/ramanujan_p15000.json
 
-Then ramanujan_cutoffs.py prints the cutoffs in the paper's table (number TBD).
+Then ramanujan_cutoffs.py prints Table 1 of the paper, where these sets are called L_1, ..., L_4.
 """
 import sys, os, json, math, itertools, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "harvest"))

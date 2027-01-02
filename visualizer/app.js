@@ -75,7 +75,7 @@ function intervalDisc(ys, cdf) {
   return ex >= de ? { D: ex, a: exA, b: exB, excess: true } : { D: de, a: deA, b: deB, excess: false };
 }
 
-// constants of the paper's discrepancy theorem (label thm:AllPurposeDistribution, number TBD)
+// constants of the paper's discrepancy theorem (Theorem 1.2, label thm:AllPurposeDistribution)
 function constants(L) {
   const r = L.length; let rho = 1, plog = 1, c3 = 0;
   for (const l of L) { rho *= l / (l - 1); plog *= Math.log(l); c3 += l * Math.log(l) / (l + 1); }
@@ -594,7 +594,7 @@ function renderText() {
     : cur.ramCount + ' of the ' + cur.items.length + ' computed graphs are Ramanujan' + (cur.lastRam ? '; the last is p = ' + cur.lastRam + (dense ? ' (every prime up to ' + dense + ' is computed)' : '') : '') + '. ';
   if (cur.r >= 2) {
     const lg = 1.25 * c.C3 / cur.muIL / Math.LN10;      // N_L = ceil(exp(5 C_3 / (4 mu_L(I'_L))))
-    s4 += 'The paper (corollary label cor:NotRamanujanFull, number TBD) proves non-Ramanujan from N_L \u2248 ' + pow10(lg) + ' (\u03bc_L(I\u2032) = ' + fmt(cur.muIL, 2) + ').';
+    s4 += 'The paper (Corollary 8.3) proves non-Ramanujan from N_L \u2248 ' + pow10(lg) + ' (\u03bc_L(I\u2032) = ' + fmt(cur.muIL, 2) + ').';
   }
   if (cur.edge.length) s4 += ' Beyond p = ' + cur.items[cur.items.length - 1].p + ' only the two extreme eigenvalues are computed, by Lanczos, up to p = ' + cur.edge[cur.edge.length - 1].p + '.';
   else if (EDGE && cur.r >= 1 && !cur.L.every(l => EDGE.ells.includes(l))) s4 += ' Lanczos points for larger p exist for L inside {' + EDGE.ells.join(', ') + '}.';

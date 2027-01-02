@@ -1,9 +1,9 @@
-"""Exponent figure for the paper's example on spectral gap decay (number TBD), from data/gap_data_all.csv
+"""Exponent figure for the paper's example on spectral gap decay (Example 9.2), from data/gap_data_all.csv
 (written by make_gap_data.py).
 
     python3 make_gap_figures.py [--data ../data] [--out .] [--pmin 1e4] [--pmax 3.1e7] [--extra]
 
-Default output: fig_gap_exponent_all (the figure in the paper) and data/gap_exponents_all.csv.
+Default output: fig_gap_exponent_all (not in the paper) and data/gap_exponents_all.csv.
 With --extra also the two rescaled figures fig_gap_scaled and fig_gap_collapse, which are not in the paper.
 
 For each L with r primes put  y_L(p) = (eta(G_p(L)) - g_L) * p^(2/(3r)).  If eta - g_L ~ C_L p^(-2/(3r)) then y_L is a

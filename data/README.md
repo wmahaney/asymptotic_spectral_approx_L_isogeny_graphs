@@ -6,8 +6,8 @@
 | `edge/2-3-5-7/edge.json` | Largest and smallest non-trivial eigenvalue of `G_p(L)` for the 15 non-empty `L` in `{2,3,5,7}`; 65 primes from 100003 to 100000007. | `harvest/compute_edge.py`, `harvest/harvest_gap.py` |
 | `edge/2-3-5-7-11/edge.json` | The same for the 31 non-empty `L` in `{2,3,5,7,11}`; 22 primes from 100003 to 30000001. | the same |
 | `gap_data_all.csv` | One row for each `(L, p)`, 15872 rows, 31 sets. | `figures/make_gap_data.py` |
-| `gap_exponents_all.csv` | For each `L`: fitted exponent, its standard error, `-2/(3r)`, the constant `C_L`, number of primes used, largest prime used (with the default `--pmin 1e4 --pmax 3.1e7`). | `figures/make_gap_figures.py` |
-| `ramanujan_p15000.json` | Largest non-trivial `|lambda|` of `G_p(L)` for `L = {2,3}, {2,5}, {3,5}, {2,3,5}` (keys `L4` to `L7`) and all 1749 primes `11 <= p <= 14983` with `s(p,2) >= 1`. | `ramanujan/check_ramanujan.py` |
+| `gap_exponents_all.csv` | For each `L`: fitted exponent, its standard error, `-2/(3r)`, the constant `C_L` (`gamma_L` in the paper), number of primes used, largest prime used (with the default `--pmin 1e4 --pmax 3.1e7`). | `figures/make_gap_figures.py` |
+| `ramanujan_p15000.json` | Largest non-trivial `|lambda|` of `G_p(L)` for `L = {2,3}, {2,5}, {3,5}, {2,3,5}` (keys `L4` to `L7`; these sets are called `L_1` to `L_4` in Example 9.1 and Table 1 of the paper) and all 1749 primes `11 <= p <= 14983` with `s(p,2) >= 1`. | `ramanujan/check_ramanujan.py` |
 
 ## Formats
 

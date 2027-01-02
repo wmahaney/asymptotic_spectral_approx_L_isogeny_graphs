@@ -3,7 +3,7 @@
 For each prime p the script builds the adjacency matrices A_p(l) of the supersingular l-isogeny
 graphs G_p(l) (vertices: supersingular j-invariants in F_{p^2}; the edges out of j are the roots of
 the modular polynomial Phi_l(j, Y), with multiplicity), conjugates them to symmetric matrices with
-the weights 1/#Aut(E) (relation (eq:reversible) of the paper), and diagonalizes them simultaneously.
+the weights 1/#Aut(E) (equation (8.1) of the paper), and diagonalizes them simultaneously.
 The trivial eigentuple (l+1)_l is removed. What is left is the multiset Lambda_p of the paper, stored
 normalized: x_l = a_l / sqrt(l) in [-2, 2].
 
