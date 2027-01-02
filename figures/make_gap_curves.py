@@ -1,16 +1,16 @@
-"""Unscaled figures for the paper's example on spectral gap decay (number TBD): the excess eta(G_p(L)) - g_L itself, one panel for each L.
+"""Unscaled figures for the paper's example on spectral gap decay (Example 9.2): the excess eta(G_p(L)) - g_L itself, one panel for each L.
 
 Reads gap_data_all.csv (written by make_gap_data.py). For each L with r primes:
-  curve   C_L p^(-2/(3r)), with C_L = median of (eta - g_L) p^(2/(3r)) over the primes p >= pmin (the exponent is not fitted);
+  curve   C_L p^(-2/(3r)) (C_L is gamma_L in the paper), with C_L = median of (eta - g_L) p^(2/(3r)) over the primes p >= pmin (the exponent is not fitted);
   fit     dashed: least-squares line of ln(eta - g_L) against ln p over p >= pmin (slope alpha, constant free);
   band    [q10, q90] * p^(-2/(3r)), where q10 and q90 are the 10% and 90% quantiles of (eta - g_L) p^(2/(3r)) over p >= pmin,
           so by construction 80% of the primes p >= pmin lie inside.
 Each panel: the points (p, eta - g_L), the curve and the band. Both axes are logarithmic and labelled "(log scale)", so the
 curve is a straight line of slope -2/(3r) (predicted alpha in black, fitted alpha in red); --linear gives linear vertical axes (files *_linear).
-Last panel: for each L, the share of primes inside the band in each decade of p (how the data settle into the band).
 
-  fig_gap_curves_chain.pdf the nested sets {2},{2,3},{2,3,5},{2,3,5,7},{2,3,5,7,11} in one row (figure of the example, number TBD)
-  fig_gap_curves_all.pdf   every non-empty subset of the primes in the data (appendix figure, number TBD)
+  fig_gap_curves_chain.pdf the nested sets {2},{2,3},{2,3,5},{2,3,5,7},{2,3,5,7,11} in one row (Figure 1)
+  fig_gap_curves_all.pdf   every non-empty subset of the primes in the data (Figure A.1)
+  fig_gap_curves_all_share.pdf only with --share: the 31 sets and a last panel with the share of primes inside the band in each decade of p (not in the paper)
   fig_gap_curves.pdf       only with --extra: L_1..L_7 = {2},{3},{5},{2,3},{2,5},{3,5},{2,3,5} (not in the paper)
 
     python3 make_gap_curves.py [--data ../data] [--out .] [--pmin 1e4] [--xmin 1e2] [--pmax 3.1e7] [--linear] [--share] [--extra] [--all-primes]
@@ -20,6 +20,7 @@ from fractions import Fraction
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
+matplotlib.rcParams["pdf.fonttype"] = 42        # TrueType fonts in the PDF instead of Type 3
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from make_gap_figures import load, name, save, RCOL
@@ -83,16 +84,6 @@ def panel(ax, d, pmin, xmin, title, logy, note=False):
     else: ax.set_ylim(0, 1.25 * hi * xmin ** d["a0"])
     ax.set_title(title, fontsize=8, pad=26 if note else 6); ax.tick_params(labelsize=7.5); ax.grid(True, color="#e6e6e6", lw=0.6); ax.set_axisbelow(True)
 
-def figure(D, keys, titles, ncol, out, nm, pmin, xmin, h, logy):
-    nrow = math.ceil((len(keys) + 1) / ncol)
-    fig, axs = plt.subplots(nrow, ncol, figsize=(7.2, h * nrow)); axs = np.atleast_2d(axs); flat = list(axs.flat)
-    for ax, k, t in zip(flat, keys, titles): panel(ax, D[k], pmin, xmin, t, logy)
-    share_panel(D, keys, flat[len(keys)], pmin)
-    for ax in flat[len(keys) + 1:]: ax.axis("off")
-    for ax in axs[-1]: ax.set_xlabel("$p$ (log scale)", labelpad=1, fontsize=8)
-    for ax in axs[:, 0]: ax.set_ylabel(r"$\eta(G_p(L)) - g_L$" + (" (log scale)" if logy else ""), fontsize=8)
-    fig.tight_layout(w_pad=0.4, h_pad=0.7); save(fig, out, nm)
-
 def figure_by_r(D, keys, ncol, out, nm, pmin, xmin, h, logy, share=False, titles=None):
     """One block of rows for each r (sets of the same size side by side, ncol per row); the band-share panel ends the last row."""
     rs = sorted({D[k]["r"] for k in keys}); rows = []
@@ -121,19 +112,75 @@ def figure_by_r(D, keys, ncol, out, nm, pmin, xmin, h, logy, share=False, titles
             fig.text(0.022, y, "$r=%d$\n" % D[row[0]]["r"] + frac(D[row[0]]["r"]), rotation=90, ha="center", va="center", fontsize=8.5, color="#222")
     save(fig, out, nm)
 
-def figure_row(D, keys, titles, out, nm, pmin, xmin, h, logy):
-    """One row of panels, one per set (for the short example in the paper)."""
-    fig, axs = plt.subplots(1, len(keys), figsize=(7.2, h), squeeze=False)
-    for ax, k in zip(axs[0], keys): panel(ax, D[k], pmin, xmin, titles.get(k, "$%s$" % name(k)), logy, note=True); ax.set_xlabel("$p$ (log scale)", labelpad=1, fontsize=7.5)
-    axs[0, 0].set_ylabel(r"$\eta(G_p(L)) - g_L$" + ("\n(log scale)" if logy else ""), fontsize=7.5)
-    fig.tight_layout(w_pad=0.3, rect=[0, 0, 1, 1 - 0.25 / h]); top_legend(fig, pmin, 1 - 0.12 / h); save(fig, out, nm)
+# The two figures of the paper are drawn at their printed size (7.0 in, the text width), so a font size here is the size on the page.
+WIDTH, FS = 7.0, 9
+
+def legend_lines():
+    return [Line2D([], [], color="#222", lw=1.0), Line2D([], [], color=FIT, lw=1.2, ls=(0, (4, 2)))]
+
+def p10(pmin): return r"$p \geq 10^{%d}$" % round(math.log10(pmin))
+
+def figure_row(D, keys, out, nm, pmin, xmin, h, logy):
+    """Figure 1: one row of panels, one per set; predicted (black) and fitted (red) slope above each panel."""
+    fig, axs = plt.subplots(1, len(keys), figsize=(WIDTH, h))
+    for ax, k in zip(axs, keys):
+        panel(ax, D[k], pmin, xmin, "", logy, note=True)
+        for t, y in zip(ax.texts, (1.14, 1.01)): t.set_fontsize(FS); t.set_y(y)
+        ax.set_title("$%s$" % name(k), fontsize=FS, pad=28); ax.minorticks_off(); ax.tick_params(labelsize=FS, pad=2, length=2.5)
+        ax.set_xticks([1e2, 1e4, 1e6])
+    axs[0].set_ylabel(r"$\eta(G_p(L)) - g_L$" + ("\n(log scale)" if logy else ""), fontsize=FS, labelpad=1)
+    fig.subplots_adjust(left=0.115, right=0.99, top=1 - 0.83 / h, bottom=0.47 / h, wspace=0.42)
+    fig.text(0.115 + 0.875 / 2, 0.06 / h, "$p$ (log scale)", ha="center", va="bottom", fontsize=FS)
+    fig.legend(legend_lines(), [r"predicted $\alpha=-2/(3r)$,  $r$ = number of primes in $L$", r"fitted $\alpha$ (" + p10(pmin) + ")"],
+               loc="center", bbox_to_anchor=(0.55, 1 - 0.10 / h), ncol=2, frameon=False, fontsize=FS, handlelength=2.4)
+    save(fig, out, nm)
+
+def figure_grid(D, keys, out, nm, pmin, xmin, H, logy, ncol=5):
+    """Figure A.1: a block of rows for each r. Every panel has numbers on both axes and both slopes, predicted (black) and fitted (red);
+    the panels with the same r share one vertical range, which contains every point. Legend and predicted slopes in the last row."""
+    rows = []
+    for r in sorted({D[k]["r"] for k in keys}):
+        ks = [k for k in keys if D[k]["r"] == r]; rows += [ks[i:i + ncol] for i in range(0, len(ks), ncol)]
+    rng = {}
+    for r in {D[k]["r"] for k in keys}:
+        ds = [D[k] for k in keys if D[k]["r"] == r]
+        lo = min(0.3 * band(d, pmin)[0] * d["P"].max() ** d["a0"] for d in ds); hi = max(4 * band(d, pmin)[1] * xmin ** d["a0"] for d in ds)
+        rng[r] = (lo / 1.6, hi * (hi / lo) ** 0.20) if logy else (0, hi / 2.5)      # room for the two slopes at the top right
+    left, right, top, bottom = 0.40, 0.03, 0.17, 0.36                               # margins, in inches
+    cw, ch = (WIDTH - left - right) / ncol, (H - top - bottom) / len(rows); yl, xl, gap = 0.34, 0.165, 0.17
+    fig = plt.figure(figsize=(WIDTH, H))
+    for i, row in enumerate(rows):
+        for j, k in enumerate(row):
+            d = D[k]; r = d["r"]
+            ax = fig.add_axes([(left + j * cw + yl) / WIDTH, (H - top - (i + 1) * ch + xl + 0.03) / H, (cw - yl - 0.03) / WIDTH, (ch - xl - gap - 0.03) / H])
+            panel(ax, d, pmin, xmin, "", logy); fit = ax.texts[0]
+            fit.set_fontsize(FS); fit.set_position((1.0, 0.775))
+            ax.text(1.0, 0.985, r"$\alpha=-%.2f$" % (2 / (3 * r)), transform=ax.transAxes, ha="right", va="top", fontsize=FS, color="#111")
+            lo, hi = rng[r]; ax.set_ylim(lo, hi); ax.minorticks_off(); ax.set_title("$%s$" % name(k), fontsize=FS, pad=2)
+            if logy:
+                e0, e1 = math.ceil(math.log10(lo)), math.floor(math.log10(hi))
+                ax.set_yticks([10.0 ** e for e in (range(-5, e1 + 1, 2) if r == 1 else range(e0, e1 + 1, 2 if r == 2 else 1))])
+            ax.tick_params(labelsize=FS, pad=1.5, length=2.5)
+    for r in rng:
+        ii = [i for i, w in enumerate(rows) if D[w[0]]["r"] == r]
+        fig.text(0.27 / WIDTH, (H - top - (ii[0] + ii[-1] + 1) / 2 * ch) / H, "$r=%d$" % r, rotation=90, ha="center", va="center", fontsize=FS)
+    fig.text(0.08 / WIDTH, 0.5 + (bottom - top) / 2 / H, r"$\eta(G_p(L)) - g_L$" + (" (log scale)" if logy else ""), rotation=90, ha="center", va="center", fontsize=FS)
+    fig.text((left + yl + (cw - yl) / 2) / WIDTH, 0.05 / H, "$p$ (log scale)", ha="center", va="bottom", fontsize=FS)
+    x, y = left + cw + yl, H - top - (len(rows) - 1) * ch                            # free part of the last row
+    fig.legend(legend_lines(), [r"predicted: $\alpha=-2/(3r)$, where $r$ is the number of primes in $L$", r"fitted: $\alpha$ from least squares over " + p10(pmin)],
+               loc="upper left", bbox_to_anchor=((x - 0.1) / WIDTH, (y - 0.05) / H), frameon=False, fontsize=FS, handlelength=2.4, labelspacing=0.35, borderaxespad=0)
+    for r in rng:
+        f = Fraction(2, 3 * r)
+        fig.text((x + 1.65 * ((r - 1) % 3)) / WIDTH, (y - 0.62 - 0.19 * ((r - 1) // 3)) / H, r"$r=%d$:  $-%d/%d\approx-%.2f$" % (r, f.numerator, f.denominator, float(f)),
+                 ha="left", va="center", fontsize=FS)
+    save(fig, out, nm)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--data", default=os.path.join(here, "..", "data")); ap.add_argument("--out", default=here)
     ap.add_argument("--extra", action="store_true", help="also draw fig_gap_curves for L_1..L_7 (not in the paper)")
     ap.add_argument("--linear", action="store_true", help="linear vertical axes (default: logarithmic, labelled as such)")
-    ap.add_argument("--share", action="store_true", help="add the share-of-primes-in-the-band panel to the 31-set figure")
+    ap.add_argument("--share", action="store_true", help="also draw fig_gap_curves_all_share, the 31 sets with a panel for the share of primes in the band (not in the paper)")
     ap.add_argument("--pmax", type=float, default=3.1e7, help="drop primes above this; 3.1e7 is the range every set has (sets containing 11 stop at 30000001)")
     ap.add_argument("--all-primes", action="store_true", help="use every prime of each set; by default only the primes common to all sets are used, so every panel has the same primes")
     ap.add_argument("--pmin", type=float, default=1e4); ap.add_argument("--xmin", type=float, default=1e2)
@@ -141,7 +188,8 @@ if __name__ == "__main__":
     k7 = ["2", "3", "5", "2-3", "2-5", "3-5", "2-3-5"]
     if a.extra: figure_by_r(D, k7, 3, a.out, "fig_gap_curves" + sfx, a.pmin, a.xmin, 1.5, logy, a.share, {k: r"$L_%d=%s$" % (i + 1, name(k)) for i, k in enumerate(k7)})
     kc = ["2", "2-3", "2-3-5", "2-3-5-7", "2-3-5-7-11"]
-    figure_row(D, kc, {}, a.out, "fig_gap_curves_chain" + sfx, a.pmin, a.xmin, 2.15, logy)
+    figure_row(D, kc, a.out, "fig_gap_curves_chain" + sfx, a.pmin, a.xmin, 2.3, logy)
     ka = sorted(D, key=lambda k: (D[k]["r"], [int(v) for v in k.split("-")]))
-    figure_by_r(D, ka, 5, a.out, "fig_gap_curves_all" + sfx, a.pmin, a.xmin, 1.2, logy, a.share)
+    figure_grid(D, ka, a.out, "fig_gap_curves_all" + sfx, a.pmin, a.xmin, 7.75, logy)
+    if a.share: figure_by_r(D, ka, 5, a.out, "fig_gap_curves_all_share" + sfx, a.pmin, a.xmin, 1.2, logy, True)
     print("wrote fig_gap_curves_chain, fig_gap_curves_all (.pdf, .png)")

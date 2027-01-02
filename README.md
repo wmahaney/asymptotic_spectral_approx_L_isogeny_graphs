@@ -2,7 +2,7 @@
 
 This repository accompanies the paper "Asymptotic Spectral Approximation for L-Isogeny Graphs" by William E. Mahaney. It contains data, harvesting code, and visualizations for some results in the paper related to spectral gap decay.
 
-Paper locators are not final. Wherever this repository refers to a numbered item of the paper, the number is written **TBD** and the item is named by its content or its LaTeX label.
+Numbers of theorems, examples, figures and tables refer to the version of the paper of January 2027; the LaTeX label is given as well, in case the numbering changes.
 
 ## What is computed
 
@@ -10,7 +10,7 @@ For a prime `p` and a finite set of primes `L` not containing `p`, `G_p(L)` is t
 
     eta(G_p(L)) - g_L = 2 b_L - max |lambda|,
 
-the maximum being over the non-trivial eigenvalues `lambda` of `G_p(L)`. The data are the largest and smallest non-trivial eigenvalue of `G_p(L)` for every non-empty `L` inside `{2,3,5,7,11}` (31 sets) and several hundred primes `p` up to `10^8`. The figures compare the excess `eta(G_p(L)) - g_L` with `C_L p^(-2/(3r))`.
+the maximum being over the non-trivial eigenvalues `lambda` of `G_p(L)`. The data are the largest and smallest non-trivial eigenvalue of `G_p(L)` for every non-empty `L` inside `{2,3,5,7,11}` (31 sets) and several hundred primes `p` up to `10^8`. The figures compare the excess `eta(G_p(L)) - g_L` with `C_L p^(-2/(3r))` (the constant `C_L` is written `gamma_L` in the paper, and `r` is `#L`).
 
 ## Layout
 
@@ -26,14 +26,14 @@ the maximum being over the non-trivial eigenvalues `lambda` of `G_p(L)`. The dat
 
 | File | Item in the paper | Made by |
 | --- | --- | --- |
-| `figures/fig_gap_curves_chain.pdf` | Figure TBD (label `fig:gap`), in the example on spectral gap decay (Example TBD): the nested sets `{2}`, `{2,3}`, `{2,3,5}`, `{2,3,5,7}`, `{2,3,5,7,11}` | `figures/make_gap_curves.py` |
-| `figures/fig_gap_exponent_all.pdf` | Not in the paper (dropped 31 Dec 2026): fitted exponent for all 31 sets against `-2/(3r)` | `figures/make_gap_figures.py` |
-| `figures/fig_gap_curves_all.pdf` | Figure TBD (label `fig:gapall`), Appendix TBD: all 31 sets | `figures/make_gap_curves.py` |
-| output of `ramanujan/ramanujan_cutoffs.py` | Table TBD (label `tab:RamanujanCutoffs`), all columns except `N_L` | `ramanujan/` |
+| `figures/fig_gap_curves_chain.pdf` | Figure 1 (label `fig:gap`), in the example on spectral gap decay (Example 9.2): the nested sets `{2}`, `{2,3}`, `{2,3,5}`, `{2,3,5,7}`, `{2,3,5,7,11}` | `figures/make_gap_curves.py` |
+| `figures/fig_gap_exponent_all.pdf` | Not in the paper: fitted exponent for all 31 sets against `-2/(3r)` | `figures/make_gap_figures.py` |
+| `figures/fig_gap_curves_all.pdf` | Figure A.1 (label `fig:gapall`), Appendix A: all 31 sets | `figures/make_gap_curves.py` |
+| output of `ramanujan/ramanujan_cutoffs.py` | Table 1 (label `tab:RamanujanCutoffs`, Example 9.1) | `ramanujan/` |
 
-Axes. In `fig_gap_curves_chain` and `fig_gap_curves_all` both axes are logarithmic and are labelled "(log scale)"; nothing is rescaled, the points are `(p, eta(G_p(L)) - g_L)`. In `fig_gap_exponent_all` both axes are linear. All three use the common range `p <= 3 * 10^7`, which every set has (the sets containing 11 stop at `p = 30000001`). The two curve figures also use only the primes that every set has, so each of their 31 panels shows the same 463 primes from 101 to 30000001: all 405 primes from 100 to 3000 and a sample of 58 above, with full spectra for the 442 primes up to 531457 and Lanczos for the 21 primes from 600011 up; 48 of them have `p >= 10^4`. `--all-primes` uses every prime of each set instead (518 for the sets without 11).
+Axes. In `fig_gap_curves_chain` and `fig_gap_curves_all` both axes are logarithmic and are labelled "(log scale)"; nothing is rescaled, the points are `(p, eta(G_p(L)) - g_L)`. In `fig_gap_curves_all` the panels with the same `r` share one vertical range, which contains every point. In `fig_gap_exponent_all` both axes are linear. All three use the common range `p <= 3 * 10^7`, which every set has (the sets containing 11 stop at `p = 30000001`). The two curve figures also use only the primes that every set has, so each of their 31 panels shows the same 463 primes from 101 to 30000001: all 405 primes from 100 to 3000 and a sample of 58 above, with full spectra for the 442 primes up to 531457 and Lanczos for the 21 primes from 600011 up; 48 of them have `p >= 10^4`. `--all-primes` uses every prime of each set instead (518 for the sets without 11).
 
-How the curve and the constant are chosen. In the two curve figures the exponent `-2/(3r)` is not fitted. The constant `C_L` is the median of `(eta(G_p(L)) - g_L) p^(2/(3r))` over the primes `p >= 10^4`, and the shaded band uses the 10% and 90% quantiles in place of the median. The dashed line in the two curve figures is the best fit, with its slope `alpha` printed in red in each panel (the predicted slope is in black): there `C` and `alpha` are both free, fitted by least squares over `10^4 <= p <= 3 * 10^7`. In the exponent figure `C` and the exponent are fitted together by least squares to `ln(eta - g_L)` against `ln p` over `10^4 <= p <= 3 * 10^7`, and the bars are one standard error of the slope. The standard errors treat the primes as independent, which they need not be.
+How the curve and the constant are chosen. In the two curve figures the exponent `-2/(3r)` is not fitted. The constant `C_L` is the median of `(eta(G_p(L)) - g_L) p^(2/(3r))` over the primes `p >= 10^4`, and the shaded band uses the 10% and 90% quantiles in place of the median. The dashed line in the two curve figures is the best fit, with its slope `alpha` printed in red in each panel, next to the predicted slope in black: there `C` and `alpha` are both free, fitted by least squares over `10^4 <= p <= 3 * 10^7`. In the exponent figure `C` and the exponent are fitted together by least squares to `ln(eta - g_L)` against `ln p` over `10^4 <= p <= 3 * 10^7`, and the bars are one standard error of the slope. The standard errors treat the primes as independent, which they need not be.
 
 ## Reproducing, end to end
 
@@ -65,25 +65,29 @@ The committed data came from several such runs with different `--lo`, `--hi`, `-
     python3 make_gap_figures.py        # fig_gap_exponent_all, data/gap_exponents_all.csv
     python3 make_gap_curves.py         # fig_gap_curves_chain, fig_gap_curves_all
 
-Options: `--pmax 1e9` uses all primes instead of the common range, `--all-primes` (curve figures) uses every prime of each set instead of the primes common to all sets, `--linear` draws linear vertical axes (files `*_linear`), `--extra` also draws figures that are not in the paper.
+Options: `--pmax 1e9` uses all primes instead of the common range, `--all-primes` (curve figures) uses every prime of each set instead of the primes common to all sets, `--linear` draws linear vertical axes (files `*_linear`), `--extra` and `--share` also draw figures that are not in the paper. Both paper figures are drawn at their printed size, 7.0 inches wide with 9 pt text, so they should be included without rescaling.
 
 **Ramanujan cutoffs.**
 
     cd ../ramanujan
     python3 check_ramanujan.py 15000 ../data/ramanujan_p15000.json    # a few minutes
-    python3 ramanujan_cutoffs.py
+    python3 ramanujan_cutoffs.py                                      # prints Table 1
 
 **Visualizer.** The page reads `data/spectra/` and `data/edge/2-3-5-7/edge.json`, so it has to be served over http from the top folder of the repository (opening the file directly does not work). KaTeX and the fonts load from a CDN.
 
     python3 -m http.server 8000        # in the top folder; then open http://localhost:8000/visualizer/
 
-It shows, for a selectable `L` and `p`: the histogram or CDF of the non-trivial eigenvalues with the limit law (the pushforward of the joint Kesten-McKay law); the measured discrepancy against the bound of the paper's discrepancy theorem (label `thm:AllPurposeDistribution`, number TBD); the largest non-trivial eigenvalue against the Ramanujan bound and the spectral edge `2 b_L`; and the bound far beyond the computed range.
+It shows, for a selectable `L` and `p`: the histogram or CDF of the non-trivial eigenvalues with the limit law (the pushforward of the joint Kesten-McKay law); the measured discrepancy against the bound of the paper's discrepancy theorem (Theorem 1.2, label `thm:AllPurposeDistribution`); the largest non-trivial eigenvalue against the Ramanujan bound and the spectral edge `2 b_L`; and the bound far beyond the computed range.
 
 To redraw the figures only, steps 3 and 4 run from the committed data with `numpy` and `matplotlib`.
 
 ## Method and checks
 
 `compute_spectra.py` builds each `G_p(l)` from the roots of the modular polynomial `Phi_l(j, Y)` over `F_{p^2}` in PARI, symmetrizes with the weights `1/#Aut(E)`, splits by the Frobenius `j -> j^p`, and diagonalizes. For every `p` it checks the number of vertices against the genus formula, the out-degrees, symmetry, the residual of the simultaneous diagonalization, and that there is exactly one trivial eigentuple. `compute_edge.py` uses the same graph construction and a plain Lanczos recurrence kept orthogonal to the trivial eigenvector. At `p = 531457` its extremes agree with the full spectrum to about `2e-7` (the full spectra are stored in single precision), and at `p = 100000007`, `L = {2,3}`, a second start vector agreed to `4e-13`.
+
+## Citing
+
+See `CITATION.cff`; please cite the paper as well.
 
 ## License
 

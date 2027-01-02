@@ -110,7 +110,7 @@ th { position: sticky; top: 0; background: var(--surface); font: 600 12px var(--
 <main>
   <header style="display:flex;flex-direction:column;gap:6px">
     <h1>Spectral law of <span data-tex="G_p(L)"></span> against the paper's bounds</h1>
-    <p class="lede">The non-trivial eigenvalues of the supersingular <span data-tex="L"></span>-isogeny graph, computed exactly for each prime <span data-tex="p"></span>, set against their limit law (the pushforward of the joint Kesten&ndash;McKay law <span data-tex="\mu_L"></span> under <span data-tex="x \mapsto \sum_j \sqrt{\ell_j}\,x_j"></span>) and against the explicit discrepancy bound of the paper's main theorem (label <code>thm:AllPurposeDistribution</code>, number TBD).</p>
+    <p class="lede">The non-trivial eigenvalues of the supersingular <span data-tex="L"></span>-isogeny graph, computed exactly for each prime <span data-tex="p"></span>, set against their limit law (the pushforward of the joint Kesten&ndash;McKay law <span data-tex="\mu_L"></span> under <span data-tex="x \mapsto \sum_j \sqrt{\ell_j}\,x_j"></span>) and against the explicit discrepancy bound of Theorem 1.2 of the paper.</p>
   </header>
 
   <div class="filters" role="group" aria-label="Filters">
@@ -184,7 +184,7 @@ th { position: sticky; top: 0; background: var(--surface); font: 600 12px var(--
     <article class="card">
       <h2>What is plotted</h2>
       <ul>
-        <li><b>Measured spectrum.</b> <span data-tex="\mathfrak{L}_p = \{\sum_j \sqrt{\ell_j}\,x_j : x \in \Lambda_p\}"></span>, the <span data-tex="s(p,2)"></span> non-trivial eigenvalues of <span data-tex="\mathfrak{A}_p(L) = \sum_{\ell \in L} \mathfrak{A}_p(\ell)"></span> (section number TBD).</li>
+        <li><b>Measured spectrum.</b> <span data-tex="\mathfrak{L}_p = \{\sum_j \sqrt{\ell_j}\,x_j : x \in \Lambda_p\}"></span>, the <span data-tex="s(p,2)"></span> non-trivial eigenvalues of <span data-tex="\mathfrak{A}_p(L) = \sum_{\ell \in L} \mathfrak{A}_p(\ell)"></span> (Section 8 of the paper).</li>
         <li><b>Limit law.</b> <span data-tex="\mathfrak{a}_*\mu_L"></span>, the convolution of the Kesten&ndash;McKay laws on <span data-tex="[-2\sqrt{\ell_j}, 2\sqrt{\ell_j}]"></span>. For one prime the closed form is used; for several, a numerical convolution on 16384 cells.</li>
         <li><b>Comparison laws.</b> The Kesten&ndash;McKay law with parameter <span data-tex="q"></span>, density <span data-tex="\frac{(q+1)\sqrt{4q - y^2}}{2\pi\,((q+1)^2 - y^2)}"></span> on <span data-tex="[-2\sqrt{q}, 2\sqrt{q}]"></span>, for <span data-tex="q = \prod_j \ell_j"></span> and <span data-tex="q = \sum_j \ell_j"></span>, stretched to the spectrum's interval so that everything is on one scale, or, with the scale switch off, drawn at true scale. The interval is <span data-tex="[-2\mathfrak{b}_L, 2\mathfrak{b}_L]"></span>. The spectrum does not converge to either when <span data-tex="r \ge 2"></span>, so its discrepancy to them levels off.</li>
         <li><b>Interval discrepancy.</b> <span data-tex="\sup_{[a,b]} \big| \#(\mathfrak{L}_p \cap [a,b])/s(p,2) - \mathfrak{a}_*\mu_L([a,b]) \big|"></span>, computed exactly from the sorted eigenvalues.</li>
@@ -197,7 +197,7 @@ th { position: sticky; top: 0; background: var(--surface); font: 600 12px var(--
       <ul>
         <li>For each <span data-tex="p"></span> the graphs <span data-tex="G_p(\ell)"></span>, <span data-tex="\ell \in \{2,3,5,7,11,13,17,19,23,29,31\}"></span>, are built from the roots of the modular polynomials <span data-tex="\Phi_\ell(j, Y)"></span> over <span data-tex="\mathbb{F}_{p^2}"></span> (PARI), made symmetric with the weights <span data-tex="1/\#\mathrm{Aut}(E)"></span>, split by the Frobenius <span data-tex="j \mapsto j^p"></span>, and diagonalized simultaneously. The joint eigentuples are stored, so every subset <span data-tex="L"></span> is available.</li>
         <li id="dataNote"></li>
-        <li>Checks made for every <span data-tex="p"></span>: the vertex count is <span data-tex="1 + s(p,2)"></span> by the genus formula, every out-degree is <span data-tex="\ell + 1"></span>, the trivial eigentuple is <span data-tex="(\ell+1)_\ell"></span>, and all <span data-tex="|x_j| \le 2"></span>. For <span data-tex="p = 11, 37"></span> the eigenvalues agree with the newforms quoted in the paper (example number TBD).</li>
+        <li>Checks made for every <span data-tex="p"></span>: the vertex count is <span data-tex="1 + s(p,2)"></span> by the genus formula, every out-degree is <span data-tex="\ell + 1"></span>, the trivial eigentuple is <span data-tex="(\ell+1)_\ell"></span>, and all <span data-tex="|x_j| \le 2"></span>. For <span data-tex="p = 11, 37"></span> the eigenvalues agree with the newforms of weight 2 and level <span data-tex="p"></span>.</li>
         <li>For larger <span data-tex="p"></span> and <span data-tex="L \subseteq \{2,3,5,7\}"></span>, only the largest and smallest non-trivial eigenvalues are computed, by the Lanczos method on the sparse adjacency matrix with the trivial eigenvector removed. They appear in the largest eigenvalue chart only.</li>
         <li>Scripts and data: <code>harvest/compute_spectra.py</code>, <code>harvest/compute_edge.py</code>, <code>data/</code> in the repository.</li>
       </ul>
